@@ -5,7 +5,6 @@ export default [
   {
     ignores: [
       '.idea/',
-      '.serverless/',
       'coverage/',
       'draft.js',
       'lib/',

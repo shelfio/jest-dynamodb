@@ -2,5 +2,5 @@ import baseConfig from '@shelf/eslint-config/oxfmt.js';
 
 export default {
   ...baseConfig,
-  ignorePatterns: ['coverage/**', '.serverless/**', 'package.json', 'lib/**'],
+  ignorePatterns: ['coverage/**', 'package.json', 'lib/**'],
 };
