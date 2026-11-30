@@ -7,7 +7,6 @@ import getRelevantTables from './utils/get-relevant-tables';
 const debug = require('debug')('jest-dynamodb');
 
 export default async function (jestArgs: JestArgs) {
-  // eslint-disable-next-line no-console
   debug('Teardown DynamoDB');
 
   if (global.__DYNAMODB__) {
