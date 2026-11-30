@@ -1,4 +1,3 @@
-/* eslint-disable */
 import type {DynamoDB} from '@aws-sdk/client-dynamodb';
 import type {CreateTableCommandInput} from '@aws-sdk/client-dynamodb';
 import type {DynamoDBClientConfig} from '@aws-sdk/client-dynamodb';

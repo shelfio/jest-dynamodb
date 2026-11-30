@@ -53,7 +53,6 @@ export default async function () {
       await deleteTables(dynamoDB, getRelevantTables(tableNames, newTables));
     }
   } catch (err) {
-    // eslint-disable-next-line no-console
     debug(`fallback to launch DB due to ${err}`);
 
     if (installerConfig) {

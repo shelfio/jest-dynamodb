@@ -1,6 +1,6 @@
-import baseConfig, {recommendedIgnorePatterns} from '@shelf/eslint-config/oxfmt.js';
+import baseConfig from '@shelf/eslint-config/oxfmt.js';
 
 export default {
   ...baseConfig,
-  ignorePatterns: [...recommendedIgnorePatterns, 'package.json', 'lib/**'],
+  ignorePatterns: ['coverage/**', 'package.json', 'lib/**'],
 };

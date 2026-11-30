@@ -1,8 +1,7 @@
-import rules from '@shelf/eslint-config/typescript-no-prettier.js';
+import rules from '@shelf/eslint-config/typescript.js';
 
 export default [
   ...rules,
-  {files: ['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx', '**/*.json']},
   {
     ignores: [
       '.idea/',
@@ -18,6 +17,7 @@ export default [
     ],
   },
   {
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
     },
