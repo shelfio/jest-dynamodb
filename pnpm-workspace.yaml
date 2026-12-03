@@ -7,3 +7,5 @@ allowBuilds:
 pmOnFail: ignore
 minimumReleaseAgeExclude:
   - '@shelf/*'
+  # Approved exception (2026-12-02): tar 8.0.2 fixes 18 node-tar advisories (OPS-7472); remove after 2026-12-12.
+  - 'tar@8.0.2'
