@@ -14,6 +14,8 @@ const JAR_NAME = 'DynamoDBLocal.jar';
 const DEFAULT_INSTALL_PATH = join(tmpdir(), 'dynamodb-local');
 const DEFAULT_DOWNLOAD_URL =
   'https://s3-us-west-2.amazonaws.com/dynamodb-local/dynamodb_local_latest.tar.gz';
+const MAX_REDIRECTS = 5;
+const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 
 export async function launchDynamoDbLocal(
   port: number,
@@ -73,18 +75,104 @@ async function installDynamoDbLocal(installPath: string, downloadUrl: string) {
   await mkdir(installPath, {recursive: true});
 
   if (existsSync(downloadUrl)) {
-    debug(`install DynamoDB Local from the local file ${downloadUrl}`);
+    debug('install DynamoDB Local from a local file');
     await extract({file: downloadUrl, cwd: installPath});
 
     return;
   }
 
-  debug(`download DynamoDB Local from ${downloadUrl}`);
-  const response = await fetch(downloadUrl);
+  const {url, auth} = parseDownloadUrl(downloadUrl);
+  const archive = await fetchArchive(url, auth);
 
-  if (response.status !== 200 || !response.body) {
-    throw new Error(`Cannot download DynamoDB Local from ${downloadUrl}: ${response.status}`);
+  await extract({input: archive, cwd: installPath});
+}
+
+type Auth = {origin: string; authorization?: string};
+
+// Do not put downloadUrl into errors or logs: it can be a signed URL or contain credentials
+function parseDownloadUrl(downloadUrl: string): {url: URL; auth: Auth} {
+  if (!URL.canParse(downloadUrl)) {
+    throw new Error('Cannot download DynamoDB Local: downloadUrl is not a file or a valid URL');
   }
 
-  await extract({input: response.body, cwd: installPath});
+  const url = new URL(downloadUrl);
+
+  if (url.protocol !== 'https:') {
+    throw new Error('Cannot download DynamoDB Local: downloadUrl does not use HTTPS');
+  }
+
+  return {
+    url: withoutCredentials(url),
+    auth: {origin: url.origin, authorization: getBasicAuthorization(url)},
+  };
+}
+
+async function fetchArchive(
+  url: URL,
+  auth: Auth,
+  redirectCount = 0
+): Promise<ReadableStream<Uint8Array>> {
+  debug(`download DynamoDB Local from ${url.host}`);
+
+  // Send the credentials of downloadUrl only to its origin
+  const authorization = url.origin === auth.origin ? auth.authorization : undefined;
+  const {status, headers, body} = await fetch(url.href, {
+    headers: authorization ? {authorization} : {},
+    redirect: 'manual',
+  });
+  const location = headers.get('location');
+  const isRedirect = REDIRECT_STATUSES.includes(status) && location !== null;
+
+  if (isRedirect) {
+    await body?.cancel();
+
+    return fetchArchive(getRedirectUrl(location, url, redirectCount), auth, redirectCount + 1);
+  }
+
+  const isUnexpectedStatus = status !== 200;
+
+  if (isUnexpectedStatus || !body) {
+    throw new Error(`Cannot download DynamoDB Local: HTTP ${status}`);
+  }
+
+  return body;
+}
+
+function getRedirectUrl(location: string, url: URL, redirectCount: number) {
+  if (redirectCount >= MAX_REDIRECTS) {
+    throw new Error('Cannot download DynamoDB Local: too many redirects');
+  }
+
+  if (!URL.canParse(location, url)) {
+    throw new Error('Cannot download DynamoDB Local: a redirect has an invalid location');
+  }
+
+  const redirectUrl = new URL(location, url);
+
+  if (redirectUrl.protocol !== 'https:') {
+    throw new Error(
+      'Cannot download DynamoDB Local: a redirect goes to a URL that does not use HTTPS'
+    );
+  }
+
+  return withoutCredentials(redirectUrl);
+}
+
+// fetch() rejects a URL with credentials, https.get() sent them as Basic authentication
+function getBasicAuthorization({username, password}: URL) {
+  if (!username && !password) {
+    return undefined;
+  }
+
+  const credentials = `${decodeURIComponent(username)}:${decodeURIComponent(password)}`;
+
+  return `Basic ${Buffer.from(credentials).toString('base64')}`;
+}
+
+function withoutCredentials(url: URL) {
+  const result = new URL(url.href);
+  result.username = '';
+  result.password = '';
+
+  return result;
 }
