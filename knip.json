@@ -1,4 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["jest-dynamodb-config.js", "src/{environment,setup,teardown}.ts"]
+  "entry": ["jest-dynamodb-config.js", "src/{environment,setup,teardown}.ts"],
+  "ignoreBinaries": ["java"]
 }
