@@ -2,6 +2,8 @@ import type {DynamoDB} from '@aws-sdk/client-dynamodb';
 import type {CreateTableCommandInput} from '@aws-sdk/client-dynamodb';
 import type {DynamoDBClientConfig} from '@aws-sdk/client-dynamodb';
 import type {ChildProcess} from 'child_process';
+import type {InstallerConfig} from 'dynamodb-local';
+import type {argValues} from 'dynamodb-local';
 
 declare global {
   var __DYNAMODB_CLIENT__: DynamoDB;
@@ -74,26 +76,11 @@ export type JestArgs = {
   }> | null;
 };
 
-export type InstallerConfig = {
-  installPath?: string;
-  downloadUrl?: string;
-};
-
-export type DynamoDbLocalArg =
-  | '-cors'
-  | '-dbPath'
-  | '-delayTransientStatuses'
-  | '-help'
-  | '-inMemory'
-  | '-optimizeDbBeforeStartup'
-  | '-port'
-  | '-sharedDb';
-
 export type Config = {
   tables: CreateTableCommandInput[];
   clientConfig?: DynamoDBClientConfig;
   installerConfig?: InstallerConfig;
   port?: number;
   hostname?: string;
-  options?: DynamoDbLocalArg[];
+  options?: argValues[];
 };
