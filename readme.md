@@ -52,9 +52,8 @@ Hostname. The default hostname is `localhost`.
 - Type: `string[]`
 - Required: `false`
 
-Additional arguments for dynamodb-local. The default value is `['-sharedDb']`.
+Additional arguments for `DynamoDBLocal.jar`. The default value is `['-sharedDb']`. jest-dynamodb always adds `-inMemory`.
 
-- [dynamodb-local](https://github.com/rynop/dynamodb-local)
 - [DynamoDB Local Usage Notes](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.UsageNotes.html)
 
 ##### clientConfig
@@ -71,10 +70,10 @@ Constructor params of DynamoDB client.
 - Type: `{installPath?: string, downloadUrl?: string}`
 - Required: `false`
 
-- `installPath` defines the location where dynamodb-local is installed or will be installed.
-- `downloadUrl` defines the url of dynamodb-local package.
+- `installPath` defines the directory where DynamoDB Local is installed or will be installed. The default value is `path.join(os.tmpdir(), 'dynamodb-local')`.
+- `downloadUrl` defines the URL or the local file path of the DynamoDB Local `.tar.gz` archive. The default value is `https://s3-us-west-2.amazonaws.com/dynamodb-local/dynamodb_local_latest.tar.gz`.
 
-The default value is defined at https://github.com/rynop/dynamodb-local/blob/2e6c1cb2edde4de0dc51a71c193c510b939d4352/index.js#L16-L19
+If `installPath` contains `DynamoDBLocal.jar`, jest-dynamodb does not download the archive.
 
 #### 2.2 Examples
 
@@ -266,7 +265,6 @@ See https://www.josephso.dev/using-jest-dynamodb-in-apple-silicon-platform-worka
 
 ## Read
 
-- [dynamodb-local](https://github.com/rynop/dynamodb-local)
 - [DynamoDB Local Usage Notes](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.UsageNotes.html)
 - [Create Table API](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#createTable-property)
 

@@ -1,18 +1,18 @@
-import DynamoDbLocal from 'dynamodb-local';
 import {DynamoDB} from '@aws-sdk/client-dynamodb';
 import type {ListTablesCommandOutput} from '@aws-sdk/client-dynamodb/dist-types/commands/ListTablesCommand';
-import type {argValues} from 'dynamodb-local';
 import type {CreateTableCommandInput} from '@aws-sdk/client-dynamodb';
+import type {DynamoDbLocalArg} from './types';
 import getConfig from './utils/get-config';
 import deleteTables from './utils/delete-tables';
 import waitForLocalhost from './utils/wait-for-localhost';
 import getRelevantTables from './utils/get-relevant-tables';
+import {launchDynamoDbLocal} from './utils/dynamodb-local';
 
 const debug = require('debug')('jest-dynamodb');
 
 const DEFAULT_PORT = 8000;
 const DEFAULT_HOST = 'localhost';
-const DEFAULT_OPTIONS: argValues[] = ['-sharedDb'];
+const DEFAULT_OPTIONS: DynamoDbLocalArg[] = ['-sharedDb'];
 
 export default async function () {
   const {
@@ -55,14 +55,10 @@ export default async function () {
   } catch (err) {
     debug(`fallback to launch DB due to ${err}`);
 
-    if (installerConfig) {
-      DynamoDbLocal.configureInstaller(installerConfig);
-    }
-
     if (!global.__DYNAMODB__) {
       debug('spinning up a local ddb instance');
 
-      global.__DYNAMODB__ = await DynamoDbLocal.launch(port, null, options);
+      global.__DYNAMODB__ = await launchDynamoDbLocal(port, options, installerConfig);
       debug(`dynamodb-local started on port ${port}`);
 
       await waitForLocalhost(port, hostname);

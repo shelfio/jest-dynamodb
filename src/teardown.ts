@@ -1,6 +1,6 @@
-import DynamoDbLocal from 'dynamodb-local';
 import type {JestArgs} from './types';
 import deleteTables from './utils/delete-tables';
+import {stopDynamoDbLocal} from './utils/dynamodb-local';
 import getConfig from './utils/get-config';
 import getRelevantTables from './utils/get-relevant-tables';
 
@@ -13,7 +13,7 @@ export default async function (jestArgs: JestArgs) {
     const watching = jestArgs.watch || jestArgs.watchAll;
 
     if (!watching) {
-      await DynamoDbLocal.stopChild(global.__DYNAMODB__);
+      stopDynamoDbLocal(global.__DYNAMODB__);
     }
   } else {
     const dynamoDB = global.__DYNAMODB_CLIENT__;
