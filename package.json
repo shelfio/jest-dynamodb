@@ -55,7 +55,7 @@
     "cwd": "0.10.0",
     "debug": "4.4.3",
     "jest-environment-node": "30.2.0",
-    "tar": "8.0.2"
+    "tar": "8.1.4"
   },
   "devDependencies": {
     "@shelf/eslint-config": "10.0.1",
